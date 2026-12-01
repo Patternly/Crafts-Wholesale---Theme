@@ -1,5 +1,14 @@
 {
   "sections": {
+    "cw_wall": {
+      "type": "cw-wall",
+      "settings": {
+        "motion": true,
+        "kits": "cross-stitch-kits",
+        "link_1": "cross-stitch-kits",
+        "link_2": "yarn"
+      }
+    },
     "cw_doors": {
       "type": "cw-doors",
       "settings": {
@@ -486,6 +495,7 @@
     }
   },
   "order": [
+    "cw_wall",
     "cw_doors",
     "cw_account",
     "cw_new",
