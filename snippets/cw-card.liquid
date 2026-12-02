@@ -1,14 +1,14 @@
-{%- comment   assign outlet = false
-  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
-  if ptags contains 'outlet'
-    assign outlet = true
-  endif
--%} One product as a card with quantity + Add. render 'cw-card', product: p, can: 'yes', show_vendor: true {%- endcomment -%}
+{%- comment -%} One product as a card with quantity + Add. render 'cw-card', product: p, can: 'yes', show_vendor: true {%- endcomment -%}
 {%- liquid
   assign v = product.selected_or_first_available_variant
   assign multi = false
   if product.has_only_default_variant == false and product.variants.size > 1
     assign multi = true
+  endif
+  assign outlet = false
+  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
+  if ptags contains 'outlet'
+    assign outlet = true
   endif
 -%}
 <div class="cw-card" data-cw-item data-variant="{{ v.id }}">
