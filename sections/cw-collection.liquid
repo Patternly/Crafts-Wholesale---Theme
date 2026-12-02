@@ -59,16 +59,37 @@
     <aside class="cw-side is-closed" aria-label="Filters">
       <div class="cw-side__head"><b>Filters{% if n_active > 0 %} ({{ n_active }}){% endif %}</b><button type="button" class="cw-iconbtn" data-cw-side-toggle aria-label="Close filters">{%- render 'cw-icon', name: 'close', size: 20 -%}</button></div>
       <div class="cw-side__body" id="cw-side-body">
+        {%- liquid
+          comment
+            "Incoming": the hub marks products on open purchase orders (custom.arriving_soon). When Search & Discovery offers
+            that filter it is shown as a third choice under Availability instead of as a group of its own.
+          endcomment
+          assign cw_arr = nil
+          assign cw_has_av = false
+          for f in collection.filters
+            if f.param_name contains 'arriving_soon'
+              assign cw_arr = f
+            endif
+            if f.param_name == 'filter.v.availability'
+              assign cw_has_av = true
+            endif
+          endfor
+        -%}
         {%- for filter in collection.filters -%}
+          {%- if cw_arr and cw_has_av and filter.param_name == cw_arr.param_name -%}{%- continue -%}{%- endif -%}
           {%- case filter.type -%}
             {%- when 'boolean', 'list' -%}
               <div>
                 <h3>{{ filter.label | escape }}</h3>
+                {%- if cw_arr and filter.param_name == 'filter.v.availability' -%}{%- assign iv = cw_arr.true_value -%}{%- endif -%}
                 {%- for v in filter.values -%}
                   {%- if forloop.index == 9 -%}<details><summary class="cw-small" style="cursor:pointer;padding:6px 0">Show {{ filter.values.size | minus: 8 }} more</summary>{%- endif -%}
                   <a class="cw-chk{% if v.active %} is-on{% endif %}{% if v.count == 0 and v.active == false %} is-off{% endif %}" href="{% if v.active %}{{ v.url_to_remove }}{% else %}{{ v.url_to_add }}{% endif %}" rel="nofollow"><i></i>{{ v.label | escape }}<small>{{ v.count }}</small></a>
                   {%- if forloop.last and forloop.index > 8 -%}</details>{%- endif -%}
                 {%- endfor -%}
+                {%- if cw_arr and filter.param_name == 'filter.v.availability' and iv -%}
+                  <a class="cw-chk{% if iv.active %} is-on{% endif %}{% if iv.count == 0 and iv.active == false %} is-off{% endif %}" href="{% if iv.active %}{{ iv.url_to_remove }}{% else %}{{ iv.url_to_add }}{% endif %}" rel="nofollow"><i></i>Incoming<small>{{ iv.count }}</small></a>
+                {%- endif -%}
               </div>
             {%- when 'price_range' -%}
               <form>

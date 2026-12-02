@@ -1,4 +1,4 @@
-{%- comment -%} Certifications on a yarn page. Shown only for products tagged: "OEKO-TEX", "RWS", "RAS", "RMS" (any letter case).
+{%- comment -%} Certifications on a yarn page. Shown only for products tagged cert-oeko-tex, cert-rws, cert-ras, cert-rms (same tags as lucasyarns.com; plain OEKO-TEX / RWS / RAS / RMS also work; any letter case).
   Optional certificate numbers: product metafields custom.oeko_tex_number, custom.rws_number. render 'cw-certs', product: product {%- endcomment -%}
 {%- liquid
   assign ct = product.tags | join: '|||' | downcase | split: '|||'
@@ -6,16 +6,16 @@
   assign c_rws = false
   assign c_ras = false
   assign c_rms = false
-  if ct contains 'oeko-tex' or ct contains 'oeko-tex standard 100' or ct contains 'oeko tex'
+  if ct contains 'oeko-tex' or ct contains 'oeko-tex standard 100' or ct contains 'oeko tex' or ct contains 'cert-oeko-tex'
     assign c_oeko = true
   endif
-  if ct contains 'rws'
+  if ct contains 'rws' or ct contains 'cert-rws'
     assign c_rws = true
   endif
-  if ct contains 'ras'
+  if ct contains 'ras' or ct contains 'cert-ras'
     assign c_ras = true
   endif
-  if ct contains 'rms'
+  if ct contains 'rms' or ct contains 'cert-rms'
     assign c_rms = true
   endif
   assign n_oeko = product.metafields.custom.oeko_tex_number.value
