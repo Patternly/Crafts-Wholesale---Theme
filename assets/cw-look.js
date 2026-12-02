@@ -219,12 +219,44 @@
       mark();
     });
   }
-  document.addEventListener('change', function (e) {
-    if (!e.target.matches('[data-cw-sort]')) return;
-    var u = new URL(location.href);
-    u.searchParams.set('sort_by', e.target.value);
-    u.searchParams.delete('page');
-    location.href = u.toString();
+  function sortClose(focus) {
+    document.querySelectorAll('[data-cw-sortm].is-open').forEach(function (m) {
+      m.classList.remove('is-open');
+      var b = m.querySelector('[data-cw-sort-btn]');
+      b.setAttribute('aria-expanded', 'false');
+      if (focus) b.focus();
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var opt = e.target.closest('[data-cw-sort-val]');
+    if (opt) {
+      var u = new URL(location.href);
+      u.searchParams.set('sort_by', opt.getAttribute('data-cw-sort-val'));
+      u.searchParams.delete('page');
+      location.href = u.toString();
+      return;
+    }
+    var btn = e.target.closest('[data-cw-sort-btn]');
+    if (!btn) { sortClose(); return; }
+    var m = btn.closest('[data-cw-sortm]');
+    var open = !m.classList.contains('is-open');
+    sortClose();
+    if (open) {
+      m.classList.add('is-open');
+      btn.setAttribute('aria-expanded', 'true');
+      var on = m.querySelector('.cw-sortm__opt.is-on') || m.querySelector('.cw-sortm__opt');
+      if (on) on.focus();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var m = document.querySelector('[data-cw-sortm].is-open');
+    if (!m) return;
+    if (e.key === 'Escape') { sortClose(true); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    var opts = [].slice.call(m.querySelectorAll('.cw-sortm__opt'));
+    var i = opts.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+    e.preventDefault();
+    opts[(i + opts.length) % opts.length].focus();
   });
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-cw-side-toggle]');

@@ -1,10 +1,10 @@
-{%- comment   assign outlet = false
+{%- comment -%} One product as an order-list row. render 'cw-row', product: p, can: 'yes' {%- endcomment -%}
+{%- liquid
+  assign outlet = false
   assign ptags = product.tags | join: '|||' | downcase | split: '|||'
   if ptags contains 'outlet'
     assign outlet = true
   endif
--%} One product as an order-list row. render 'cw-row', product: p, can: 'yes' {%- endcomment -%}
-{%- liquid
   assign v = product.selected_or_first_available_variant
   assign multi = false
   if product.has_only_default_variant == false and product.variants.size > 1
@@ -12,6 +12,14 @@
   endif
   assign units = product.metafields.custom.balls_per_pack.value | default: 1
 -%}
+{%- capture cw_st -%}
+    {%- if multi -%}
+      {%- if product.available and settings.cw_stock_show == 'status' -%}<span class="cw-stock cw-stock--ok">In stock</span>{%- elsif product.available -%}{%- else -%}{%- render 'cw-stock', variant: v, product: product -%}{%- endif -%}
+    {%- else -%}
+      {%- render 'cw-stock', variant: v, product: product, show_qty: true -%}
+    {%- endif -%}
+{%- endcapture -%}
+{%- assign cw_st = cw_st | strip -%}
 <div class="cw-row" data-cw-item data-variant="{{ v.id }}">
   <a class="cw-row__img" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
     {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 72, height: 72 }}{%- endif -%}
@@ -19,17 +27,13 @@
   <div style="min-width:0">
     <a class="cw-row__name" href="{{ product.url }}">{{ product.title | escape }}</a>{% if outlet %} <span class="cw-tag cw-tag--outlet cw-tag--sm">Outlet</span>{% endif %}
     <div class="cw-row__meta">{{ product.vendor | escape }}{% if v.sku != blank and multi == false %} · SKU {{ v.sku | escape }}{% endif %}{% if multi %} · {{ product.variants.size }} {{ product.options.first | downcase | escape }}s{% endif %}</div>
-  </div>
-  <div class="cw-c-col">
-    {%- if multi -%}
-      {%- if product.available and settings.cw_stock_show == 'status' -%}<span class="cw-stock cw-stock--ok">In stock</span>{%- elsif product.available -%}{%- else -%}{%- render 'cw-stock', variant: v, product: product -%}{%- endif -%}
-    {%- else -%}
-      {%- render 'cw-stock', variant: v, product: product, show_qty: true -%}
-    {%- endif -%}
+    {%- if cw_st != blank -%}<div class="cw-row__stock">{{ cw_st }}</div>{%- endif -%}
   </div>
   {%- if can == 'yes' -%}
+    {%- if settings.cw_show_rrp -%}
     <div class="cw-c-col cw-c-rrp">{%- render 'cw-rrp', product: product, variant: v, part: 'rrp' -%}</div>
     <div class="cw-c-col cw-c-margin cw-margin">{%- render 'cw-rrp', product: product, variant: v, part: 'margin' -%}</div>
+    {%- endif -%}
     <div class="cw-row__price"><b>{% if multi and product.price_varies %}from {% endif %}{{ product.price_min | money }}</b><small>excl. VAT{% if units > 1 %} · {% render 'cw-rrp', product: product, variant: v, part: 'unit' %} / ball{% endif %}</small></div>
     <div class="cw-row__buy">
       {%- if multi -%}
@@ -42,7 +46,7 @@
       {%- endif -%}
     </div>
   {%- else -%}
-    <div class="cw-c-col cw-c-rrp"></div><div class="cw-c-col cw-c-margin"></div>
+    {%- if settings.cw_show_rrp -%}<div class="cw-c-col cw-c-rrp"></div><div class="cw-c-col cw-c-margin"></div>{%- endif -%}
     <div class="cw-row__price"><a class="cw-locked" href="{{ routes.account_login_url }}">{%- render 'cw-icon', name: 'lock', size: 16 -%} Sign in for price</a></div>
     <div class="cw-row__buy"><a class="cw-btn" href="{{ product.url }}">View</a></div>
   {%- endif -%}

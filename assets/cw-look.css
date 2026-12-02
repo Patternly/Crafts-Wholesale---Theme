@@ -1,7 +1,7 @@
 /* Crafts Wholesale look (Idea 1 "Trade catalogue"), on top of Trade 16.2.0. Everything is scoped under .cw. */
 :root{--cw-navy:#0B1B33;--cw-ink:#1F2430;--cw-muted:#5B6270;--cw-bg:#F4F2EE;--cw-line:#E2DED6;--cw-line2:#EEEAE3;--cw-field:#C9C4BA;--cw-teal:#00747C;--cw-teal-soft:#E6F3F4;--cw-teal-ink:#00585E;--cw-ok:#1F6B3A;--cw-low:#9A5B00;--cw-out:#A1262A;--cw-soon:#2E4A7D;--cw-serif:'Amiri',Georgia,serif;--cw-sans:'Jost',system-ui,sans-serif}
 /* Trade base.css hides every empty div; our grids need empty cells to keep their columns */
-.cw-row>div:empty,.cw-cline>div:empty,.cw-ystats>div:empty{display:block}
+.cw-row>:empty,.cw-cline>div:empty,.cw-ystats>div:empty{display:block}
 body{background:var(--cw-bg)}
 .cw{font-family:var(--cw-sans);color:var(--cw-ink);-webkit-font-smoothing:antialiased;font-size:1.6rem;line-height:1.45;letter-spacing:0}
 .cw *,.cw *::before,.cw *::after{box-sizing:border-box}
@@ -151,7 +151,6 @@ body{background:var(--cw-bg)}
 .cw-tool{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--cw-line);border-radius:999px;background:#fff;font:inherit;font-weight:600;font-size:1.4rem;color:var(--cw-navy);cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(11,27,51,.06);transition:border-color .15s}
 .cw-tool:hover,.cw-tool:focus-within{border-color:var(--cw-navy)}
 .cw-tool--filter{display:none}
-.cw-tool--sort select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
 .cw-tool--sort span{max-width:16ch;overflow:hidden;text-overflow:ellipsis}
 .cw-tool__n{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--cw-teal);color:#fff;font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center}
 .cw-seg{display:inline-flex;padding:3px;gap:2px;border:1px solid var(--cw-line);border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(11,27,51,.06)}
@@ -177,7 +176,8 @@ body{background:var(--cw-bg)}
 .cw-side details[open] .cw-side__more{display:block}
 .cw-main{flex:999 1 640px;min-width:0}
 .cw-list{background:#fff;border-radius:10px;overflow:hidden}
-.cw-row{display:grid;grid-template-columns:72px minmax(0,2.4fr) 110px 110px 90px 120px 210px;gap:16px;align-items:center;padding:12px 16px;border-top:1px solid var(--cw-line2)}
+.cw-row{display:grid;grid-template-columns:72px minmax(0,1fr) 110px 90px 140px 230px;gap:20px;align-items:center;padding:12px 16px;border-top:1px solid var(--cw-line2)}
+.cw-norrp .cw-row{grid-template-columns:72px minmax(0,1fr) 140px 230px}
 .cw-row--head{border-top:0;padding-top:14px;padding-bottom:10px}
 .cw-th{font-size:1.2rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cw-muted);font-weight:600}
 .cw-row__img img{width:72px;height:72px;object-fit:cover;border-radius:6px;display:block;background:#F0EDE8}
@@ -307,7 +307,7 @@ body{background:var(--cw-bg)}
 @media (max-width:1100px){
  .cw-nav__link{font-size:1.3rem;letter-spacing:.04em}
  .cw-rail{grid-template-columns:repeat(4,minmax(0,1fr))}
- .cw-row{grid-template-columns:64px minmax(0,1fr) 90px 110px 190px}
+ .cw-row,.cw-norrp .cw-row{grid-template-columns:64px minmax(0,1fr) 130px 200px}
  .cw-row .cw-c-rrp,.cw-row .cw-c-margin{display:none}
 }
 @media (max-width:900px){
@@ -353,7 +353,9 @@ body{background:var(--cw-bg)}
  .cw-colhead__tools{flex:1 1 100%;flex-wrap:nowrap;gap:8px}
  .cw-tool{padding:0 14px;min-width:0}
  .cw-tool--filter{display:inline-flex;flex:none}
- .cw-tool--sort{flex:1 1 auto}
+ .cw-sortm{flex:1 1 auto;min-width:0}
+ .cw-tool--sort{width:100%}
+ .cw-sortm__menu{left:0;right:0;min-width:0}
  .cw-tool--sort span{max-width:none;flex:1}
  .cw-seg{margin-left:auto;flex:none}
  .cw-seg button{padding:0 10px}
@@ -378,7 +380,7 @@ body{background:var(--cw-bg)}
  .cw-main--m2 .cw-card__buy .cw-btn{flex:1 1 100%;font-size:1.4rem}
  .cw-main--m2 .cw-card__img .cw-tag{left:6px;top:6px;font-size:1.1rem;padding:3px 7px}
  .cw-main--m1 .cw-grid{grid-template-columns:minmax(0,1fr)}
- .cw-row{grid-template-columns:64px minmax(0,1fr);row-gap:8px}
+ .cw-row,.cw-norrp .cw-row{grid-template-columns:64px minmax(0,1fr);row-gap:8px}
  .cw-row--head{display:none}
  .cw-row .cw-c-col{display:none}
  .cw-row .cw-row__price{grid-column:2}
@@ -403,9 +405,24 @@ body{background:var(--cw-bg)}
 @media (max-width:900px){.cw-logo__img{max-height:32px}}
 
 .cw-norrp .cw-c-rrp,.cw-norrp .cw-c-margin{display:none}
-@media (min-width:1101px){.cw-norrp .cw-row{grid-template-columns:72px minmax(0,2.4fr) 120px 120px 210px}}
 
 .cw-tag--outlet{background:#B4471F;color:#fff;text-transform:uppercase;letter-spacing:.06em}
 .cw-tag--sm{font-size:1.1rem;padding:2px 7px;vertical-align:middle}
 .cw-card__img .cw-tag--outlet{left:auto;right:10px}
 @media (max-width:900px){.cw-main--m2 .cw-card__img .cw-tag--outlet{left:auto;right:6px}}
+
+.cw-row__stock{margin-top:4px}
+.cw-row:not(.cw-row--head):hover{background:#FBFAF7}
+.cw-sortm{position:relative;display:inline-flex}
+.cw-tool--sort>svg:last-child{opacity:.6;transition:transform .15s}
+.cw-sortm.is-open .cw-tool--sort{border-color:var(--cw-navy)}
+.cw-sortm.is-open .cw-tool--sort>svg:last-child{transform:rotate(180deg)}
+.cw-sortm__menu{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:40;min-width:240px;padding:6px;background:#fff;border:1px solid var(--cw-line);border-radius:14px;box-shadow:0 14px 40px rgba(11,27,51,.16)}
+.cw-sortm.is-open .cw-sortm__menu{display:block;animation:cwPop .14s ease-out}
+@keyframes cwPop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cw-sortm__title{padding:8px 12px 6px;font-size:1.2rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cw-muted);font-weight:600}
+.cw-sortm__opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:1.5rem;color:var(--cw-ink);text-align:left;cursor:pointer}
+.cw-sortm__opt:hover,.cw-sortm__opt:focus-visible{background:var(--cw-bg);outline:0}
+.cw-sortm__opt svg{visibility:hidden;color:var(--cw-teal);flex:none}
+.cw-sortm__opt.is-on{background:var(--cw-teal-soft);color:var(--cw-teal-ink);font-weight:600}
+.cw-sortm__opt.is-on svg{visibility:visible}

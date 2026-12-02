@@ -30,11 +30,13 @@
         {%- if collection.filters.size > 0 -%}
           <button type="button" class="cw-tool cw-tool--filter" data-cw-side-toggle aria-expanded="false" aria-controls="cw-side-body">{%- render 'cw-icon', name: 'filter', size: 18 -%}<span>Filter</span>{% if n_active > 0 %}<i class="cw-tool__n">{{ n_active }}</i>{% endif %}</button>
         {%- endif -%}
-        <label class="cw-tool cw-tool--sort">{%- render 'cw-icon', name: 'sort', size: 18 -%}<span>{{ sort_name | default: 'Sort' | escape }}</span>
-          <select data-cw-sort aria-label="Sort">
-            {%- for o in collection.sort_options -%}<option value="{{ o.value }}"{% if o.value == sort_by %} selected{% endif %}>{{ o.name | escape }}</option>{%- endfor -%}
-          </select>
-        </label>
+        <div class="cw-sortm" data-cw-sortm>
+          <button type="button" class="cw-tool cw-tool--sort" data-cw-sort-btn aria-haspopup="listbox" aria-expanded="false">{%- render 'cw-icon', name: 'sort', size: 18 -%}<span>{{ sort_name | default: 'Sort' | escape }}</span>{%- render 'cw-icon', name: 'down', size: 16 -%}</button>
+          <div class="cw-sortm__menu" role="listbox" aria-label="Sort by">
+            <div class="cw-sortm__title">Sort by</div>
+            {%- for o in collection.sort_options -%}<button type="button" role="option" class="cw-sortm__opt{% if o.value == sort_by %} is-on{% endif %}" aria-selected="{% if o.value == sort_by %}true{% else %}false{% endif %}" data-cw-sort-val="{{ o.value }}"><span>{{ o.name | escape }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>{%- endfor -%}
+          </div>
+        </div>
         <div class="cw-seg" role="group" aria-label="View">
           <button type="button" data-cw-view="list" class="is-on" aria-label="List view">{%- render 'cw-icon', name: 'list', size: 18 -%}<span>List</span></button>
           <button type="button" data-cw-view="grid" aria-label="Grid view">{%- render 'cw-icon', name: 'grid', size: 18 -%}<span>Grid</span></button>
@@ -94,7 +96,7 @@
         <div class="cw-empty"><h2 class="cw-h2">Nothing here yet</h2><p class="cw-muted">Try fewer filters or another search.</p></div>
       {%- else -%}
         <div class="cw-list">
-          <div class="cw-row cw-row--head"><span></span><span class="cw-th">Product</span><span class="cw-th cw-c-col">Stock</span><span class="cw-th cw-c-col cw-c-rrp">RRP</span><span class="cw-th cw-c-col cw-c-margin">Margin</span><span class="cw-th">{% if cw_can == 'yes' %}Trade price{% endif %}</span><span class="cw-th">{% if cw_can == 'yes' %}Quantity{% endif %}</span></div>
+          <div class="cw-row cw-row--head"><span></span><span class="cw-th">Product</span>{% if settings.cw_show_rrp %}<span class="cw-th cw-c-col cw-c-rrp">RRP</span><span class="cw-th cw-c-col cw-c-margin">Margin</span>{% endif %}<span class="cw-th">{% if cw_can == 'yes' %}Trade price{% endif %}</span><span class="cw-th">{% if cw_can == 'yes' %}Quantity{% endif %}</span></div>
           {%- for p in collection.products -%}
             {%- render 'cw-row', product: p, can: cw_can -%}
           {%- endfor -%}
