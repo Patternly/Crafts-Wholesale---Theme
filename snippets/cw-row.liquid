@@ -1,9 +1,4 @@
-{%- comment   assign outlet = false
-  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
-  if ptags contains 'outlet'
-    assign outlet = true
-  endif
--%} One product as an order-list row. render 'cw-row', product: p, can: 'yes' {%- endcomment -%}
+{%- comment -%} One product as an order-list row. render 'cw-row', product: p, can: 'yes' {%- endcomment -%}
 {%- liquid
   assign v = product.selected_or_first_available_variant
   assign multi = false
@@ -11,6 +6,11 @@
     assign multi = true
   endif
   assign units = product.metafields.custom.balls_per_pack.value | default: 1
+  assign outlet = false
+  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
+  if ptags contains 'outlet'
+    assign outlet = true
+  endif
 -%}
 <div class="cw-row" data-cw-item data-variant="{{ v.id }}">
   <a class="cw-row__img" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
