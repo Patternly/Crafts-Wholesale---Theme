@@ -18,6 +18,37 @@
   if ct contains 'rms' or ct contains 'cert-rms'
     assign c_rms = true
   endif
+  comment
+    Luca-S Yarns (Cristian, 2 Dec 2026): OEKO-TEX on every yarn, the animal welfare standard that fits the fibre,
+    read from the "Content:" line of the description. Tag cert-none switches the block off for one product.
+  endcomment
+  assign cv = product.vendor | downcase
+  if cv contains 'luca-s yarns'
+    assign c_oeko = true
+    assign cd = product.description | strip_html | downcase
+    assign comp = ''
+    if cd contains 'content:'
+      assign comp = cd | split: 'content:' | slice: 1 | first
+    elsif cd contains 'composition:'
+      assign comp = cd | split: 'composition:' | slice: 1 | first
+    endif
+    assign comp = comp | split: 'yarn group' | first | split: 'weight' | first | split: 'recommended' | first | truncate: 140, ''
+    if comp contains 'wool' or comp contains 'merino'
+      assign c_rws = true
+    endif
+    if comp contains 'alpaca'
+      assign c_ras = true
+    endif
+    if comp contains 'mohair'
+      assign c_rms = true
+    endif
+  endif
+  if ct contains 'cert-none'
+    assign c_oeko = false
+    assign c_rws = false
+    assign c_ras = false
+    assign c_rms = false
+  endif
   assign n_oeko = product.metafields.custom.oeko_tex_number.value
   assign n_rws = product.metafields.custom.rws_number.value
 -%}
