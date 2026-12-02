@@ -49,6 +49,18 @@
     assign c_ras = false
     assign c_rms = false
   endif
+  if ct contains 'no-cert-oeko-tex'
+    assign c_oeko = false
+  endif
+  if ct contains 'no-cert-rws'
+    assign c_rws = false
+  endif
+  if ct contains 'no-cert-ras'
+    assign c_ras = false
+  endif
+  if ct contains 'no-cert-rms'
+    assign c_rms = false
+  endif
   assign n_oeko = product.metafields.custom.oeko_tex_number.value
   assign n_rws = product.metafields.custom.rws_number.value
 -%}
