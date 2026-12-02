@@ -81,7 +81,7 @@
             {%- when 'boolean', 'list' -%}
               <div>
                 <h3>{{ filter.label | escape }}</h3>
-                {%- if cw_arr and filter.param_name == 'filter.v.availability' -%}{%- assign iv = cw_arr.true_value -%}{%- endif -%}
+                {%- if cw_arr and filter.param_name == 'filter.v.availability' -%}{%- assign iv = cw_arr.true_value -%}{%- unless iv -%}{%- for av in cw_arr.values -%}{%- assign avv = av.value | append: '' | downcase -%}{%- if avv == 'true' or forloop.length == 1 -%}{%- assign iv = av -%}{%- endif -%}{%- endfor -%}{%- endunless -%}{%- endif -%}
                 {%- for v in filter.values -%}
                   {%- if forloop.index == 9 -%}<details><summary class="cw-small" style="cursor:pointer;padding:6px 0">Show {{ filter.values.size | minus: 8 }} more</summary>{%- endif -%}
                   <a class="cw-chk{% if v.active %} is-on{% endif %}{% if v.count == 0 and v.active == false %} is-off{% endif %}" href="{% if v.active %}{{ v.url_to_remove }}{% else %}{{ v.url_to_add }}{% endif %}" rel="nofollow"><i></i>{{ v.label | escape }}<small>{{ v.count }}</small></a>
