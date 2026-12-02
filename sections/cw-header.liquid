@@ -12,7 +12,7 @@
 </script>
 <div class="cw">
   {%- if section.settings.show_topbar -%}
-  <div class="cw-topbar">
+  <div class="cw-topbar{% unless customer %} cw-topbar--guest{% endunless %}">
     <div class="cw-wrap">
       <div class="cw-topbar__facts">
         {%- assign nf = 0 -%}
@@ -24,7 +24,7 @@
         {%- endfor -%}
       </div>
       {%- if customer -%}
-        <a href="{{ routes.account_url }}">My account</a>
+        <a href="{{ routes.account_url }}" class="cw-hide-m">My account</a>
       {%- else -%}
         <a href="{{ settings.cw_apply_url | default: '/pages/contact' }}">Apply for a trade account</a>
       {%- endif -%}
