@@ -1,4 +1,9 @@
-{%- comment -%} One product as an order-list row. render 'cw-row', product: p, can: 'yes' {%- endcomment -%}
+{%- comment   assign outlet = false
+  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
+  if ptags contains 'outlet'
+    assign outlet = true
+  endif
+-%} One product as an order-list row. render 'cw-row', product: p, can: 'yes' {%- endcomment -%}
 {%- liquid
   assign v = product.selected_or_first_available_variant
   assign multi = false
@@ -12,7 +17,7 @@
     {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 72, height: 72 }}{%- endif -%}
   </a>
   <div style="min-width:0">
-    <a class="cw-row__name" href="{{ product.url }}">{{ product.title | escape }}</a>
+    <a class="cw-row__name" href="{{ product.url }}">{{ product.title | escape }}</a>{% if outlet %} <span class="cw-tag cw-tag--outlet cw-tag--sm">Outlet</span>{% endif %}
     <div class="cw-row__meta">{{ product.vendor | escape }}{% if v.sku != blank and multi == false %} · SKU {{ v.sku | escape }}{% endif %}{% if multi %} · {{ product.variants.size }} {{ product.options.first | downcase | escape }}s{% endif %}</div>
   </div>
   <div class="cw-c-col">

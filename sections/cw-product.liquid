@@ -14,6 +14,11 @@
   endif
   assign col = collection | default: product.collections.first
   assign opt = product.options_with_values.first
+  assign cw_outlet = false
+  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
+  if ptags contains 'outlet'
+    assign cw_outlet = true
+  endif
 -%}
 <div class="cw">
 <section class="cw-wrap">
@@ -24,7 +29,7 @@
   <div class="cw-yhead">
     <div class="cw-yhead__img">{%- if product.featured_image -%}{{ product.featured_image | image_url: width: 800 | image_tag: loading: 'eager', fetchpriority: 'high', alt: product.featured_image.alt, sizes: '(min-width: 990px) 360px, 100vw' }}{%- endif -%}</div>
     <div style="display:flex;flex-direction:column;gap:16px">
-      <div class="cw-kicker">{{ product.vendor | escape }}{% if product.type != blank %} · {{ product.type | escape }}{% endif %}</div>
+      <div class="cw-kicker">{{ product.vendor | escape }}{% if product.type != blank %} · {{ product.type | escape }}{% endif %}{% if cw_outlet %} <span class="cw-tag cw-tag--outlet cw-tag--sm">Outlet</span>{% endif %}</div>
       <h1>{{ product.title | escape }}</h1>
       {%- if product.description != blank -%}
       <div class="cw-kfacts cw-kfacts--yarn" data-cw-facts="#cw-ydesc-{{ section.id }}" hidden>
@@ -122,7 +127,7 @@
     </div>
 
     <div class="cw-buy" data-cw-item data-variant="{{ v.id }}" data-price="{{ v.price }}">
-      <div class="cw-kicker">{{ product.vendor | escape }}{% if product.type != blank %} · {{ product.type | escape }}{% endif %}</div>
+      <div class="cw-kicker">{{ product.vendor | escape }}{% if product.type != blank %} · {{ product.type | escape }}{% endif %}{% if cw_outlet %} <span class="cw-tag cw-tag--outlet cw-tag--sm">Outlet</span>{% endif %}</div>
       <h1>{{ product.title | escape }}</h1>
       <div class="cw-ids">
         <span>SKU <b data-cw-vsku>{{ v.sku | default: '—' | escape }}</b></span>

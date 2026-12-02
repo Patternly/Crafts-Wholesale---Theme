@@ -1,4 +1,9 @@
-{%- comment -%} One product as a card with quantity + Add. render 'cw-card', product: p, can: 'yes', show_vendor: true {%- endcomment -%}
+{%- comment   assign outlet = false
+  assign ptags = product.tags | join: '|||' | downcase | split: '|||'
+  if ptags contains 'outlet'
+    assign outlet = true
+  endif
+-%} One product as a card with quantity + Add. render 'cw-card', product: p, can: 'yes', show_vendor: true {%- endcomment -%}
 {%- liquid
   assign v = product.selected_or_first_available_variant
   assign multi = false
@@ -10,6 +15,7 @@
   <a class="cw-card__img" href="{{ product.url }}" tabindex="-1">
     {%- if product.featured_image -%}{{ product.featured_image | image_url: width: 500 | image_tag: loading: 'lazy', alt: product.featured_image.alt, sizes: '(min-width: 990px) 260px, 70vw' }}{%- endif -%}
     {%- if multi == false -%}{%- render 'cw-stock', variant: v, product: product, style: 'tag' -%}{%- endif -%}
+    {%- if outlet -%}<span class="cw-tag cw-tag--outlet">Outlet</span>{%- endif -%}
   </a>
   <div class="cw-card__body">
     <div class="cw-card__meta">{% if show_vendor != false %}{{ product.vendor | escape }}{% endif %}{% if v.sku != blank and multi == false %} · {{ v.sku | escape }}{% endif %}{% if multi %} · {{ product.variants.size }} {{ product.options.first | downcase | escape }}s{% endif %}</div>
