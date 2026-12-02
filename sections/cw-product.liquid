@@ -43,6 +43,7 @@
         <div class="cw-kfact" data-cw-fact="Made in|Origin|Country of origin" data-cw-sep="opt"><b></b><span>made in</span></div>
       </div>
       <details class="cw-fold cw-fold--top"><summary>About this yarn</summary><div class="rte" id="cw-ydesc-{{ section.id }}">{{ product.description }}</div></details>
+      {%- render 'cw-certs', product: product -%}
       {%- endif -%}
       <div class="cw-ystats">
         {%- if cw_can == 'yes' -%}

@@ -1,0 +1,31 @@
+{%- comment -%} Certifications on a yarn page. Shown only for products tagged: "OEKO-TEX", "RWS", "RAS", "RMS" (any letter case).
+  Optional certificate numbers: product metafields custom.oeko_tex_number, custom.rws_number. render 'cw-certs', product: product {%- endcomment -%}
+{%- liquid
+  assign ct = product.tags | join: '|||' | downcase | split: '|||'
+  assign c_oeko = false
+  assign c_rws = false
+  assign c_ras = false
+  assign c_rms = false
+  if ct contains 'oeko-tex' or ct contains 'oeko-tex standard 100' or ct contains 'oeko tex'
+    assign c_oeko = true
+  endif
+  if ct contains 'rws'
+    assign c_rws = true
+  endif
+  if ct contains 'ras'
+    assign c_ras = true
+  endif
+  if ct contains 'rms'
+    assign c_rms = true
+  endif
+  assign n_oeko = product.metafields.custom.oeko_tex_number.value
+  assign n_rws = product.metafields.custom.rws_number.value
+-%}
+{%- if c_oeko or c_rws or c_ras or c_rms -%}
+<div class="cw-certs" aria-label="Certifications">
+  {%- if c_oeko -%}<div class="cw-cert"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>OEKO-TEX Standard 100</b><span>Tested for harmful substances{% if n_oeko != blank %} · No. {{ n_oeko | escape }}{% endif %}</span></div></div>{%- endif -%}
+  {%- if c_rws -%}<div class="cw-cert"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.7 12 20 12 20z"/></svg><div><b>Responsible Wool Standard (RWS)</b><span>Certified animal welfare and land care{% if n_rws != blank %} · No. {{ n_rws | escape }}{% endif %}</span></div></div>{%- endif -%}
+  {%- if c_ras -%}<div class="cw-cert"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.7 12 20 12 20z"/></svg><div><b>Responsible Alpaca Standard (RAS)</b><span>Certified animal welfare and land care</span></div></div>{%- endif -%}
+  {%- if c_rms -%}<div class="cw-cert"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.500A4 4 0 0 1 12 8a4 4 0 0 1 7 2.500C19 15.7 12 20 12 20z"/></svg><div><b>Responsible Mohair Standard (RMS)</b><span>Certified animal welfare and land care</span></div></div>{%- endif -%}
+</div>
+{%- endif -%}
