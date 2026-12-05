@@ -1,0 +1,22 @@
+{%- comment -%}
+  Download box on a free pattern page. The files live in the Luca-S Hub (Apps → Downloads, linked to this product);
+  the link goes through the shop's app proxy (/apps/hub/...), so the hub knows which signed-in shop it is and checks
+  the trade tag before it hands over the PDF. render 'cw-pattern-get', product: product, can: cw_can
+{%- endcomment -%}
+{%- assign dl = settings.cw_pattern_dl | default: '/apps/hub/patterns/' -%}
+<div class="cw-pget">
+  <div class="cw-pget__head">{%- render 'cw-icon', name: 'doc', size: 22 -%}<div><b>Free pattern for stockists</b><span>PDF, yours to print and give to customers who buy the yarn.</span></div></div>
+  {%- if can == 'yes' -%}
+    <a class="cw-btn cw-btn--navy cw-btn--lg" href="{{ dl }}{{ product.id }}" rel="nofollow">{%- render 'cw-icon', name: 'download', size: 18 -%}Download the pattern</a>
+  {%- elsif customer -%}
+    <p class="cw-small" style="margin:0">Downloads open once your trade account is approved.</p>
+  {%- else -%}
+    <div class="cw-pget__btns"><a class="cw-btn cw-btn--navy" href="{{ routes.account_login_url }}">Sign in to download</a><a class="cw-btn" href="{{ settings.cw_apply_url | default: '/pages/contact' }}">Apply for a trade account</a></div>
+  {%- endif -%}
+  {%- assign ys = product.metafields.custom.pattern_yarns.value -%}
+  {%- if ys != blank -%}
+    <div class="cw-pget__yarns"><small>Made with</small>
+      {%- for y in ys -%}<a class="cw-pill cw-btn cw-btn--sm" href="{{ y.url }}">{{ y.title | escape }}</a>{%- endfor -%}
+    </div>
+  {%- endif -%}
+</div>

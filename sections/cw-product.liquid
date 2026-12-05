@@ -14,6 +14,12 @@
   endif
   assign col = collection | default: product.collections.first
   assign opt = product.options_with_values.first
+  capture cw_pat
+    render 'cw-is-pattern', product: product
+  endcapture
+  if cw_pat == 'yes'
+    assign mode = 'kit'
+  endif
   assign cw_outlet = false
   assign ptags = product.tags | join: '|||' | downcase | split: '|||'
   if ptags contains 'outlet'
@@ -44,6 +50,7 @@
       </div>
       <details class="cw-fold cw-fold--top"><summary>About this yarn</summary><div class="rte" id="cw-ydesc-{{ section.id }}">{{ product.description }}</div></details>
       {%- render 'cw-certs', product: product -%}
+      {%- render 'cw-yarn-patterns', product: product -%}
       {%- endif -%}
       <div class="cw-ystats">
         {%- if cw_can == 'yes' -%}
@@ -130,13 +137,17 @@
     <div class="cw-buy" data-cw-item data-variant="{{ v.id }}" data-price="{{ v.price }}">
       <div class="cw-kicker">{{ product.vendor | escape }}{% if product.type != blank %} · {{ product.type | escape }}{% endif %}{% if cw_outlet %} <span class="cw-tag cw-tag--outlet cw-tag--sm">Outlet</span>{% endif %}</div>
       <h1>{{ product.title | escape }}</h1>
+      {%- unless cw_pat == 'yes' -%}
       <div class="cw-ids">
         <span>SKU <b data-cw-vsku>{{ v.sku | default: '—' | escape }}</b></span>
         {%- if v.barcode != blank -%}<span>Barcode <b>{{ v.barcode | escape }}</b></span>{%- endif -%}
         <span data-cw-vstock style="background:none;padding:0">{%- render 'cw-stock', variant: v, product: product, style: 'tag', show_qty: true -%}</span>
       </div>
+      {%- endunless -%}
 
-      {%- if cw_can == 'yes' -%}
+      {%- if cw_pat == 'yes' -%}
+        {%- render 'cw-pattern-get', product: product, can: cw_can -%}
+      {%- elsif cw_can == 'yes' -%}
         <div class="cw-prices">
           <div><small>Trade price</small><b data-cw-vprice>{{ v.price | money }}</b><small>excl. VAT{% if units > 1 %} · {% render 'cw-rrp', product: product, variant: v, part: 'unit' %} each{% endif %}</small></div>
           {%- capture rrp -%}{%- render 'cw-rrp', product: product, variant: v, part: 'rrp' -%}{%- endcapture -%}
@@ -183,6 +194,7 @@
       {%- if product.description != blank -%}
         <details class="cw-fold" open><summary>Description</summary><div class="rte" id="cw-desc-{{ section.id }}">{{ product.description }}</div></details>
       {%- endif -%}
+      {%- unless cw_pat == 'yes' -%}{%- render 'cw-yarn-patterns', product: product -%}{%- endunless -%}
       {%- if cw_can == 'yes' and product.images.size > 0 -%}
         <details class="cw-fold"><summary>For your shop</summary>
           <div class="cw-fold__btns" data-cw-photos="{{ product.handle }}">
@@ -192,7 +204,9 @@
           <p class="cw-small" style="margin:10px 0 0">Full-size product photos for your own website and listings.</p>
         </details>
       {%- endif -%}
+      {%- unless cw_pat == 'yes' -%}
       <details class="cw-fold"><summary>Delivery and minimum order</summary><p style="margin:10px 0 0" class="cw-muted">Minimum order {{ settings.cw_min_order | times: 100 | money_without_trailing_zeros }} + VAT. {{ settings.cw_dispatch }}. {{ settings.cw_delivery }}.</p></details>
+      {%- endunless -%}
     </div>
   </div>
 </section>

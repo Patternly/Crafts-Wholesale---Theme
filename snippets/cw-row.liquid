@@ -29,7 +29,11 @@
     <div class="cw-row__meta">{{ product.vendor | escape }}{% if v.sku != blank and multi == false %} · SKU {{ v.sku | escape }}{% endif %}{% if multi %} · {{ product.variants.size }} {{ product.options.first | downcase | escape }}s{% endif %}</div>
     {%- if cw_st != blank -%}<div class="cw-row__stock">{{ cw_st }}</div>{%- endif -%}
   </div>
-  {%- if can == 'yes' -%}
+  {%- capture is_pat -%}{%- render 'cw-is-pattern', product: product -%}{%- endcapture -%}
+  {%- if is_pat == 'yes' -%}
+    <div class="cw-row__price"><b>Free</b><small>PDF pattern</small></div>
+    <div class="cw-row__buy"><a class="cw-btn cw-btn--teal" href="{{ product.url }}">Get the pattern</a></div>
+  {%- elsif can == 'yes' -%}
     {%- if settings.cw_show_rrp -%}
     <div class="cw-c-col cw-c-rrp">{%- render 'cw-rrp', product: product, variant: v, part: 'rrp' -%}</div>
     <div class="cw-c-col cw-c-margin cw-margin">{%- render 'cw-rrp', product: product, variant: v, part: 'margin' -%}</div>

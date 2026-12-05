@@ -1,0 +1,50 @@
+{%- comment -%}
+  "Patterns made with this yarn" on a yarn page. A pattern belongs to a yarn when its product field
+  custom.pattern_yarns (list of products) holds the yarn, or when the pattern is tagged "yarn:<yarn handle>".
+  Patterns come from the patterns collection (theme setting). Prints nothing when there are none.
+{%- endcomment -%}
+{%- liquid
+  assign ph = settings.cw_patterns_handle | default: 'patterns' | strip
+  assign pc = collections[ph]
+  assign want = 'yarn:' | append: product.handle
+  assign hits = ''
+  if pc and pc.products_count > 0
+    for p in pc.products limit: 250
+      assign ok = false
+      assign ys = p.metafields.custom.pattern_yarns.value
+      if ys != blank
+        for y in ys
+          if y.id == product.id
+            assign ok = true
+            break
+          endif
+        endfor
+      endif
+      unless ok
+        assign pt = p.tags | join: '|||' | downcase | split: '|||'
+        if pt contains want
+          assign ok = true
+        endif
+      endunless
+      if ok
+        assign hits = hits | append: p.handle | append: ','
+      endif
+    endfor
+  endif
+  assign hits = hits | split: ','
+-%}
+{%- if hits.size > 0 -%}
+<div class="cw-ypat">
+  <div class="cw-ypat__head"><b>Patterns made with this yarn</b><span class="cw-small">Free for stockists</span></div>
+  <div class="cw-ypat__list">
+    {%- for h in hits limit: 8 -%}
+      {%- assign p = all_products[h] -%}
+      <a class="cw-ypat__item" href="{{ p.url }}">
+        {%- if p.featured_image -%}{{ p.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', alt: '', width: 56, height: 56 }}{%- endif -%}
+        <span>{{ p.title | escape }}</span>{%- render 'cw-icon', name: 'download', size: 16 -%}
+      </a>
+    {%- endfor -%}
+  </div>
+  {%- if hits.size > 8 -%}<a class="cw-small" href="{{ pc.url }}">All patterns</a>{%- endif -%}
+</div>
+{%- endif -%}

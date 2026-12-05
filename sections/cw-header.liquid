@@ -69,6 +69,8 @@
           <button type="button" class="cw-nav__link" data-cw-menu="{{ forloop.index }}" aria-controls="cw-drawer">{{ link.title | escape }}</button>
         {%- endif -%}
       {%- endfor -%}
+      {%- assign cw_pc = collections[settings.cw_patterns_handle | default: 'patterns'] -%}
+      {%- if section.settings.show_patterns and cw_pc and cw_pc.products_count > 0 -%}<a class="cw-nav__link" href="{{ cw_pc.url }}">{{ section.settings.patterns_label | default: 'Patterns' | escape }}</a>{%- endif -%}
     </nav>
     {%- endif -%}
   </header>
@@ -193,6 +195,8 @@
     { "type": "text", "id": "quick_order_url", "label": "Quick order link", "default": "/cart#quick-order" },
     { "type": "checkbox", "id": "sticky", "label": "Stick to the top", "default": true },
     { "type": "checkbox", "id": "show_topbar", "label": "Show the dark top bar", "default": true },
+    { "type": "checkbox", "id": "show_patterns", "label": "Show Patterns in the category bar (when the patterns collection has products)", "default": true },
+    { "type": "text", "id": "patterns_label", "label": "Patterns link text", "default": "Patterns" },
     { "type": "text", "id": "logo_assets", "label": "Built-in brand logos", "info": "Brands whose logo ships with the theme, by handle", "default": "luca-s,luca-s-yarns,hobbyjobby" }
   ],
   "blocks": [

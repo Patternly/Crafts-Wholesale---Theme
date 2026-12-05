@@ -1,0 +1,15 @@
+{%- comment -%} Prints 'yes' when the product is a free retailer pattern: tagged "free-pattern", or in the patterns collection (theme setting). render 'cw-is-pattern', product: p {%- endcomment -%}
+{%- liquid
+  assign ph = settings.cw_patterns_handle | default: 'patterns' | strip
+  assign pt = product.tags | join: '|||' | downcase | split: '|||'
+  if pt contains 'free-pattern'
+    echo 'yes'
+  else
+    for c in product.collections
+      if c.handle == ph
+        echo 'yes'
+        break
+      endif
+    endfor
+  endif
+-%}

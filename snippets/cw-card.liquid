@@ -20,7 +20,11 @@
   <div class="cw-card__body">
     <div class="cw-card__meta">{% if show_vendor != false %}{{ product.vendor | escape }}{% endif %}{% if v.sku != blank and multi == false %} · {{ v.sku | escape }}{% endif %}{% if multi %} · {{ product.variants.size }} {{ product.options.first | downcase | escape }}s{% endif %}</div>
     <a class="cw-card__title" href="{{ product.url }}">{{ product.title | escape }}</a>
-    {%- if can == 'yes' -%}
+    {%- capture is_pat -%}{%- render 'cw-is-pattern', product: product -%}{%- endcapture -%}
+    {%- if is_pat == 'yes' -%}
+      <div class="cw-card__price"><b>Free pattern</b><span class="cw-small">PDF for stockists</span></div>
+      <div class="cw-card__buy"><a class="cw-btn cw-btn--teal" href="{{ product.url }}">{%- render 'cw-icon', name: 'download', size: 16 -%}Get the pattern</a></div>
+    {%- elsif can == 'yes' -%}
       <div class="cw-card__price"><b>{% if multi and product.price_varies %}from {% endif %}{{ product.price_min | money }}</b><span class="cw-small">excl. VAT</span></div>
       {%- capture rrp -%}{%- render 'cw-rrp', product: product, variant: v, part: 'rrp' -%}{%- endcapture -%}
       {%- if rrp != blank -%}<div class="cw-small">RRP {{ rrp }} · <b class="cw-margin">margin {% render 'cw-rrp', product: product, variant: v, part: 'margin' %}</b></div>{%- endif -%}
