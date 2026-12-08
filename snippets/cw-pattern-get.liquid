@@ -6,8 +6,43 @@
 {%- assign dl = settings.cw_pattern_dl | default: '/apps/hub/patterns/' -%}
 <div class="cw-pget">
   <div class="cw-pget__head">{%- render 'cw-icon', name: 'doc', size: 22 -%}<div><b>Free pattern for stockists</b><span>PDF, yours to print and give to customers who buy the yarn.</span></div></div>
+  {%- liquid
+    comment
+      Pattern languages (same as lucasyarns.com): tags lang-en, lang-de ... on the pattern. The choice is passed to the
+      hub page as ?lang=DE (one PDF per language in Apps -> Downloads, English when the language is missing).
+    endcomment
+    assign names = 'en:English|de:Deutsch|fr:Français|it:Italiano|es:Español|nl:Nederlands|pl:Polski|ro:Română|uk:Українська|ru:Русский|sv:Svenska|da:Dansk|no:Norsk|fi:Suomi|pt:Português|cs:Čeština|hu:Magyar|el:Ελληνικά|tr:Türkçe|ja:日本語' | split: '|'
+    assign tl = product.tags | join: '|||' | downcase | split: '|||'
+    assign codes = ''
+    for t in tl
+      assign t2 = t | strip
+      if t2 contains 'lang-'
+        assign c = t2 | remove_first: 'lang-'
+        if c.size == 2
+          assign codes = codes | append: c | append: ','
+        endif
+      endif
+    endfor
+    assign codes = codes | split: ','
+    assign first = codes | first
+    if codes contains 'en'
+      assign first = 'en'
+    endif
+  -%}
+  {%- if codes.size > 1 -%}
+    <div class="cw-plang" role="radiogroup" aria-label="Pattern language" data-cw-plang>
+      <small>Pattern language</small>
+      <div class="cw-plang__opts">
+      {%- for c in codes -%}
+        {%- assign nm = c | upcase -%}
+        {%- for n in names -%}{%- assign k = n | split: ':' -%}{%- if k[0] == c -%}{%- assign nm = k[1] -%}{%- endif -%}{%- endfor -%}
+        <button type="button" role="radio" class="cw-plang__opt{% if c == first %} is-on{% endif %}" aria-checked="{% if c == first %}true{% else %}false{% endif %}" data-lang="{{ c | upcase }}" lang="{{ c }}">{{ nm }}</button>
+      {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
   {%- if can == 'yes' -%}
-    <a class="cw-btn cw-btn--navy cw-btn--lg" href="{{ dl }}{{ product.id }}" rel="nofollow">{%- render 'cw-icon', name: 'download', size: 18 -%}Download the pattern</a>
+    <a class="cw-btn cw-btn--navy cw-btn--lg" href="{{ dl }}{{ product.id }}{% if codes.size > 0 %}?lang={{ first | upcase }}{% endif %}" data-cw-plang-link data-base="{{ dl }}{{ product.id }}" rel="nofollow">{%- render 'cw-icon', name: 'download', size: 18 -%}Download the pattern</a>
   {%- elsif customer -%}
     <p class="cw-small" style="margin:0">Downloads open once your trade account is approved.</p>
   {%- else -%}
@@ -20,3 +55,10 @@
     </div>
   {%- endif -%}
 </div>
+{%- if codes.size > 1 -%}
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('.cw-plang__opt');if(!b)return;var g=b.closest('[data-cw-plang]');
+g.querySelectorAll('.cw-plang__opt').forEach(function(o){var on=o===b;o.classList.toggle('is-on',on);o.setAttribute('aria-checked',on)});
+var a=g.parentNode.querySelector('[data-cw-plang-link]');if(a)a.href=a.getAttribute('data-base')+'?lang='+b.getAttribute('data-lang');});
+</script>
+{%- endif -%}
