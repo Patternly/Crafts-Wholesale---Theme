@@ -469,7 +469,7 @@
         "button_rhfPH6": {
           "type": "button",
           "settings": {
-            "button_label": "Wholesale Inquiry",
+            "button_label": "Wholesale enquiry",
             "button_link": "shopify://pages/contact",
             "button_style_secondary": false,
             "button_label_2": "",

@@ -1,0 +1,29 @@
+{%- comment -%} "Often ordered together" in the cw look: Shopify's own product recommendations, drawn with cw-card. {%- endcomment -%}
+{%- capture cw_can -%}{%- render 'cw-can' -%}{%- endcapture -%}
+<div class="cw" data-cw-recs="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.count }}&intent=related">
+  {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+  <section class="cw-wrap cw-sec">
+    <div class="cw-sechead"><h2 class="cw-h2">{{ section.settings.title | escape }}</h2></div>
+    <div class="cw-rail">
+      {%- for p in recommendations.products -%}{%- render 'cw-card', product: p, can: cw_can, show_vendor: true -%}{%- endfor -%}
+    </div>
+  </section>
+  {%- endif -%}
+</div>
+{%- unless recommendations.performed? -%}
+<script>
+(function(){var h=document.currentScript.previousElementSibling;if(!h||!h.dataset.cwRecs)return;
+var go=function(){fetch(h.dataset.cwRecs).then(function(r){return r.text()}).then(function(t){var d=document.createElement('div');d.innerHTML=t;var n=d.querySelector('[data-cw-recs]');if(n&&n.innerHTML.trim())h.innerHTML=n.innerHTML;}).catch(function(){});};
+if('IntersectionObserver' in window){var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();go();}},{rootMargin:'600px'});o.observe(h);}else go();})();
+</script>
+{%- endunless -%}
+{% schema %}
+{
+  "name": "CW often ordered together",
+  "settings": [
+    { "type": "text", "id": "title", "label": "Heading", "default": "Often ordered together" },
+    { "type": "range", "id": "count", "label": "Products", "min": 2, "max": 10, "step": 1, "default": 5 }
+  ],
+  "presets": [{ "name": "CW often ordered together" }]
+}
+{% endschema %}

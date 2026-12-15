@@ -144,11 +144,20 @@
         "show_rating": false,
         "padding_top": 36,
         "padding_bottom": 44
+      },
+      "disabled": true
+    },
+    "cw_related": {
+      "type": "cw-related",
+      "settings": {
+        "title": "Often ordered together",
+        "count": 5
       }
     }
   },
   "order": [
     "cw_product",
+    "cw_related",
     "main",
     "custom_liquid_B3nVxU",
     "quick-order-list",
