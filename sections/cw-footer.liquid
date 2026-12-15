@@ -5,11 +5,25 @@
       <div style="opacity:.85">{{ section.settings.text | escape }}</div>
     </div>
     {%- for block in section.blocks -%}
-      {%- assign m = linklists[block.settings.menu] -%}
-      <div class="cw-footer__col" {{ block.shopify_attributes }}>
-        <b>{{ block.settings.title | default: m.title | escape }}</b>
-        {%- for l in m.links -%}<a href="{{ l.url }}">{{ l.title | escape }}</a>{%- endfor -%}
-      </div>
+      {%- if block.type == 'help' -%}
+        {%- comment -%} 15 Dec (customer walk-through): the help column builds itself from what the shop has: how to open an
+          account, delivery, returns, about and contact. A link shows only when its page or policy exists. {%- endcomment -%}
+        <div class="cw-footer__col" {{ block.shopify_attributes }}>
+          <b>{{ block.settings.title | escape }}</b>
+          {%- unless customer -%}<a href="{{ settings.cw_apply_url | default: '/pages/contact' }}">{{ block.settings.apply_text | escape }}</a>{%- endunless -%}
+          {%- if shop.shipping_policy != blank -%}<a href="{{ shop.shipping_policy.url }}">Delivery</a>{%- endif -%}
+          {%- if shop.refund_policy != blank -%}<a href="{{ shop.refund_policy.url }}">Returns and refunds</a>{%- endif -%}
+          {%- if block.settings.about != blank -%}<a href="{{ block.settings.about.url }}">{{ block.settings.about.title | escape }}</a>{%- endif -%}
+          {%- if block.settings.contact != blank -%}<a href="{{ block.settings.contact.url }}">{{ block.settings.contact.title | escape }}</a>{%- endif -%}
+          <a href="{{ routes.search_url }}">Search</a>
+        </div>
+      {%- else -%}
+        {%- assign m = linklists[block.settings.menu] -%}
+        <div class="cw-footer__col" {{ block.shopify_attributes }}>
+          <b>{{ block.settings.title | default: m.title | escape }}</b>
+          {%- for l in m.links -%}<a href="{{ l.url }}">{{ l.title | escape }}</a>{%- endfor -%}
+        </div>
+      {%- endif -%}
     {%- endfor -%}
   </div>
   <div class="cw-footer__copy"><div class="cw-wrap" style="display:flex;gap:16px;flex-wrap:wrap">© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}{% if section.settings.legal != blank %} · {{ section.settings.legal | escape }}{% endif %}{%- for policy in shop.policies -%}{%- if policy != blank -%}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{%- endif -%}{%- endfor -%}</div></div>
@@ -25,6 +39,11 @@
   "blocks": [ { "type": "menu", "name": "Menu column", "settings": [
     { "type": "text", "id": "title", "label": "Title (empty = menu name)" },
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+  ] }, { "type": "help", "name": "Help column", "limit": 1, "settings": [
+    { "type": "text", "id": "title", "label": "Title", "default": "Help" },
+    { "type": "text", "id": "apply_text", "label": "Open an account link (visitors only)", "default": "How to open a trade account" },
+    { "type": "page", "id": "about", "label": "About page" },
+    { "type": "page", "id": "contact", "label": "Contact page" }
   ] } ],
   "presets": [ { "name": "CW footer" } ]
 }
