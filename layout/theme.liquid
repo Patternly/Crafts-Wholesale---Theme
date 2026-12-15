@@ -418,5 +418,8 @@
     {%- if settings.cart_type == 'drawer' -%}
       <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
     {%- endif -%}
-  </body>
+  {% comment %}hub:69 start · Back in stock — on product pages · managed by Luca-S Hub{% endcomment %}
+{%- if template.name == 'product' -%}<script type="application/json" data-hub-bis>{"shop":{{ shop.permanent_domain | json }},"product":{"id":{{ product.id | json }},"handle":{{ product.handle | json }},"single":{{ product.has_only_default_variant | json }},"variants":[{%- for v in product.variants -%}{"id":{{ v.id | json }},"t":{{ v.title | json }},"a":{{ v.available | json }}}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}]},"variant":{{ product.selected_or_first_available_variant.id | json }},"email":{%- if customer -%}{{ customer.email | json }}{%- else -%}null{%- endif -%},"name":{%- if customer -%}{{ customer.name | json }}{%- else -%}null{%- endif -%}}</script><link rel="stylesheet" href="https://app.luca-s.work/bs/backinstock.css" media="print" onload="this.media='all'"><script src="https://app.luca-s.work/bs/backinstock.js" defer></script>{%- endif -%}
+{% comment %}hub:69 end{% endcomment %}
+</body>
 </html>

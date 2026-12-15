@@ -1556,6 +1556,24 @@
         "id": "cw_delivery",
         "label": "Delivery times",
         "default": "UK 2–3 days, Europe and USA 7 days"
+      },
+      {
+        "type": "header",
+        "content": "Free patterns"
+      },
+      {
+        "type": "text",
+        "id": "cw_patterns_handle",
+        "label": "Patterns collection handle",
+        "default": "patterns",
+        "info": "Products in this collection (or tagged free-pattern) show as free downloads for approved stockists. A yarn page lists the patterns whose product field custom.pattern_yarns holds that yarn, or that are tagged yarn:<yarn handle>."
+      },
+      {
+        "type": "text",
+        "id": "cw_pattern_dl",
+        "label": "Download link start",
+        "default": "/apps/hub/patterns/",
+        "info": "The hub's download route through the shop's app proxy; the product id is added at the end."
       }
     ]
   }
