@@ -470,3 +470,7 @@ body{background:var(--cw-bg)}
 .cw-cats .cw-card__img{overflow:hidden}
 .cw-cats .cw-card__img img{position:absolute;inset:0}
 .cw-cats .cw-card{display:flex;flex-direction:column}
+
+/* panels scroll on their own, the page behind never moves */
+.cw-drawer,.cw-drawer *,.cw-side,.cw-sortm__menu{overscroll-behavior:contain}
+.cw-locked,.cw-locked body{overscroll-behavior:none}
