@@ -264,9 +264,29 @@
       var s = document.querySelector('.cw-side'); if (!s) return;
       var open = s.classList.toggle('is-closed') === false;
       document.querySelectorAll('[data-cw-side-toggle][aria-expanded]').forEach(function (b) { b.setAttribute('aria-expanded', open); });
-      document.documentElement.classList.toggle('cw-sheet-open', open && window.matchMedia('(max-width:900px)').matches);
+      var phone = window.matchMedia('(max-width:900px)').matches, was = document.documentElement.classList.contains('cw-sheet-open');
+      document.documentElement.classList.toggle('cw-sheet-open', open && phone);
+      if (open && phone && !was) lockPage(true); else if (!open && was) lockPage(false);
     }
   });
+
+  /* ---------- page stays still behind an open panel (iPhone Safari ignores overflow:hidden on body) ---------- */
+  var lockN = 0, lockY = 0;
+  function lockPage(on) {
+    var b = document.body, h = document.documentElement;
+    if (on) {
+      if (lockN++ > 0) return;
+      lockY = window.scrollY || h.scrollTop || 0;
+      h.classList.add('cw-locked');
+      b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%'; b.style.overflow = 'hidden';
+    } else {
+      if (lockN === 0 || --lockN > 0) return;
+      h.classList.remove('cw-locked');
+      b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = b.style.overflow = '';
+      var sb = h.style.scrollBehavior; h.style.scrollBehavior = 'auto'; window.scrollTo(0, lockY); h.style.scrollBehavior = sb;
+    }
+  }
+  CW.lockPage = lockPage;
 
   /* ---------- side menu ---------- */
   function menuEl() { return document.getElementById('cw-drawer'); }
@@ -282,7 +302,8 @@
   }
   function closeMenu() {
     var d = menuEl(); if (!d) return;
-    d.classList.remove('is-open'); document.body.style.overflow = '';
+    if (d.classList.contains('is-open')) lockPage(false);
+    d.classList.remove('is-open');
     document.querySelectorAll('.cw-nav__link[aria-expanded]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
   }
   document.addEventListener('click', function (e) {
@@ -290,7 +311,8 @@
     if (o) {
       var d = menuEl(); if (!d) return;
       var n = o.getAttribute('data-cw-menu');
-      d.classList.add('is-open'); document.body.style.overflow = 'hidden';
+      if (!d.classList.contains('is-open')) lockPage(true);
+      d.classList.add('is-open');
       var m = showPane(n);
       if (m) m.classList.toggle('is-sub', !!n);
       return;
