@@ -17,10 +17,12 @@
           }
         },
         "m2": {
-          "type": "menu",
+          "type": "help",
           "settings": {
             "title": "Help",
-            "menu": "footer"
+            "apply_text": "How to open a trade account",
+            "about": "about-us",
+            "contact": "contact"
           }
         }
       },
