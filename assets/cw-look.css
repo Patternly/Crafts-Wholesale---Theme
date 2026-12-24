@@ -474,3 +474,8 @@ body{background:var(--cw-bg)}
 /* panels scroll on their own, the page behind never moves */
 .cw-drawer,.cw-drawer *,.cw-side,.cw-sortm__menu{overscroll-behavior:contain}
 .cw-locked,.cw-locked body{overscroll-behavior:none}
+
+.cw-qo__file{cursor:pointer}
+.cw-qo__file input{display:none}
+.cw-qo__sample{margin-left:auto}
+@media (max-width:900px){.cw-qo__sample{margin-left:0}}

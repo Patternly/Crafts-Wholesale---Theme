@@ -29,10 +29,10 @@
   <div class="cw-qo" id="quick-order" data-cw-qo data-cw-qo-reload>
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
       <h2 class="cw-serif" style="font-size:2.8rem">Quick order by SKU</h2>
-      <span class="cw-small">One line per product: SKU, then quantity. Pasting from Excel works too.</span>
+      <span class="cw-small">One line per product: SKU, then quantity. Paste from Excel, or upload an Excel or CSV file.</span>
     </div>
     <textarea aria-label="SKUs and quantities" placeholder="B717 3&#10;B718 2&#10;5PK-Luca-S-Palermo-509 4"></textarea>
-    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="cw-btn cw-btn--navy" data-cw-qo-add>Add lines to basket</button><span class="cw-qo__msg" data-cw-qo-msg role="status"></span></div>
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="cw-btn cw-btn--navy" data-cw-qo-add>Add lines to basket</button><label class="cw-btn cw-qo__file">{%- render 'cw-icon', name: 'doc', size: 16 -%}Upload Excel or CSV<input type="file" accept=".xlsx,.xls,.csv,.txt,text/csv" data-cw-qo-file hidden></label><button type="button" class="cw-btn cw-qo__sample" data-cw-qo-sample>{%- render 'cw-icon', name: 'download', size: 16 -%}Sample file</button><span class="cw-qo__msg" data-cw-qo-msg role="status"></span></div>
   </div>
   {%- endif -%}
 
