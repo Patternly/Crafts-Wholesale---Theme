@@ -4,8 +4,6 @@
   Organization + WebSite on every page, BreadcrumbList, Product (every variant, GTIN, SKU, stars from the
   hub's reviews.rating metafields), CollectionPage with its product list, and BlogPosting on articles.
   Do not add other Product / Organization / WebSite / Article blocks in sections: they would duplicate these.
-  data-hub-seo: the hub reviews widget (app.luca-s.work/rv/reviews.js) sees the stars here and does not add
-  its own second Product block.
 {%- endcomment -%}
 {%- liquid
   assign base = request.origin
@@ -14,6 +12,7 @@
   assign logo_img = shop.brand.logo | default: settings.logo
   assign social = settings.social_facebook_link | default: settings.social_facebook | append: '|' | append: settings.social_instagram_link | append: settings.social_instagram | append: '|' | append: settings.social_youtube_link | append: settings.social_youtube | append: '|' | append: settings.social_tiktok_link | append: settings.social_tiktok | append: '|' | append: settings.social_pinterest_link | append: settings.social_pinterest | append: '|' | append: settings.social_twitter_link | append: settings.social_x_link | append: settings.social_x | append: '|' | append: settings.social_linkedin_link | append: settings.social_linkedin | split: '|'
   assign brand_desc = shop.brand.short_description | default: shop.description
+  assign search_tpl = base | append: routes.search_url | append: '?q={search_term_string}'
 -%}
 <script type="application/ld+json" data-hub-seo>
 {
@@ -38,7 +37,7 @@
       "inLanguage": {{ request.locale.iso_code | json }},
       "potentialAction": {
         "@type": "SearchAction",
-        "target": { "@type": "EntryPoint", "urlTemplate": {{ base | append: routes.search_url | append: '?q={search_term_string}' | json }} },
+        "target": { "@type": "EntryPoint", "urlTemplate": {{ search_tpl | json }} },
         "query-input": "required name=search_term_string"
       }
     }

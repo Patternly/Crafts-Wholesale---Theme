@@ -4,7 +4,7 @@
   Usage: {% render 'seo-text', html: product.description, limit: 160 %}
 {%- endcomment -%}
 {%- liquid
-  assign t = html | replace: '</', ' </' | replace: '<br', ' <br' | replace: '<li', ' <li' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | replace: '&quot;', '"' | replace: '&#39;', "'" | split: ' ' | join: ' ' | strip
+  assign t = html | replace: '</', ' </' | replace: '<br', ' <br' | replace: '<li', ' <li' | strip_html | replace: '&nbsp;', ' ' | replace: ' ', ' ' | replace: '&amp;', '&' | replace: '&quot;', '"' | replace: '&#39;', "'" | split: ' ' | join: ' ' | strip
   if limit
     assign t = t | truncate: limit, '…'
   endif
