@@ -23,10 +23,11 @@
     </title>
 
     {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
+      <meta name="description" content="{% render 'seo-description' %}">
     {% endif %}
 
     {% render 'meta-tags' %}
+    {% render 'seo-schema' %}
 
     <script type="module">
       import * as StandardEvents from 'https://cdn.shopify.com/storefront/standard-events.js';
