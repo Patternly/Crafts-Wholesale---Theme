@@ -1,7 +1,7 @@
 {%- comment -%}
   Plain text for search engines and AI readers: turns HTML into one clean line.
   Closing tags and line breaks become spaces first, so "Alpaca</p><p>Yarn" reads "Alpaca Yarn", not "AlpacaYarn".
-  Usage: {% render 'seo-text', html: product.description, limit: 160 %}
+  Usage (any theme): {% render 'seo-text', html: product.description, limit: 160 %}
 {%- endcomment -%}
 {%- liquid
   assign t = html | replace: '</', ' </' | replace: '<br', ' <br' | replace: '<li', ' <li' | strip_html | replace: '&nbsp;', ' ' | replace: ' ', ' ' | replace: '&amp;', '&' | replace: '&quot;', '"' | replace: '&#39;', "'" | split: ' ' | join: ' ' | strip
