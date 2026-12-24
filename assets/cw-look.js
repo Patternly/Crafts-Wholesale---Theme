@@ -431,7 +431,7 @@
     var box = b.closest('[data-cw-qo]');
     var ta = box.querySelector('textarea');
     var msg = box.querySelector('[data-cw-qo-msg]');
-    var lines = ta.value.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 100);
+    var lines = ta.value.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean).slice(0, 300);
     if (!lines.length) return;
     var wanted = lines.map(function (l) {
       var p = l.split(/[\s,;\t]+/);
@@ -457,6 +457,55 @@
         if (items.length) return box.hasAttribute('data-cw-qo-reload') ? reloadCart(box) : refresh();
       });
     }).catch(function (err) { msg.textContent = err.message; msg.classList.add('is-bad'); }).then(function () { b.classList.remove('is-busy'); });
+  });
+
+  /* ---------- quick order: Excel / CSV upload and sample file ---------- */
+  function qoRows(rows) {
+    rows = rows.map(function (r) { return r.map(function (c) { return String(c == null ? '' : c).trim(); }); }).filter(function (r) { return r.some(Boolean); });
+    if (!rows.length) return [];
+    var si = 0, qi = 1, h = rows[0].map(function (c) { return c.toLowerCase(); });
+    var hs = h.findIndex(function (c) { return /^(sku|code|product code|item code|article|ref)/.test(c); });
+    var hq = h.findIndex(function (c) { return /^(qty|quantity|amount|units|pcs|order)/.test(c); });
+    if (hs > -1) { si = hs; qi = hq > -1 ? hq : (hs === 0 ? 1 : 0); rows = rows.slice(1); }
+    return rows.map(function (r) { var sku = (r[si] || '').replace(/\s+/g, ''); var q = parseInt(r[qi], 10); return sku ? sku + ' ' + (q > 0 ? q : 1) : ''; }).filter(Boolean);
+  }
+  function qoCsv(text) {
+    var sep = (text.split('\n')[0].match(/;/g) || []).length > (text.split('\n')[0].match(/,/g) || []).length ? ';' : (text.indexOf('\t') > -1 ? '\t' : ',');
+    return text.replace(/\r/g, '').split('\n').map(function (l) { return l.split(sep).map(function (c) { return c.replace(/^"|"$/g, ''); }); });
+  }
+  var xlsxLoad = null;
+  function qoXlsx(buf) {
+    xlsxLoad = xlsxLoad || new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; sc.onload = function () { ok(window.XLSX); }; sc.onerror = function () { xlsxLoad = null; no(new Error('Could not open Excel files right now. Save it as CSV and try again.')); }; document.head.appendChild(sc); });
+    return xlsxLoad.then(function (X) { var wb = X.read(buf, { type: 'array' }); return X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false }); });
+  }
+  function qoFile(box, file) {
+    var ta = box.querySelector('textarea'), msg = box.querySelector('[data-cw-qo-msg]');
+    msg.className = 'cw-qo__msg'; msg.textContent = 'Reading ' + file.name + '…';
+    var xl = /\.xlsx?$/i.test(file.name);
+    var read = new Promise(function (ok, no) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { no(new Error('Could not read that file.')); }; if (xl) r.readAsArrayBuffer(file); else r.readAsText(file); });
+    read.then(function (d) { return xl ? qoXlsx(d) : qoCsv(d); }).then(function (rows) {
+      var lines = qoRows(rows);
+      if (!lines.length) throw new Error('No SKUs found. Put SKUs in the first column and quantities in the second.');
+      ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + lines.join('\n');
+      msg.textContent = lines.length + ' line' + (lines.length === 1 ? '' : 's') + ' read from ' + file.name + '. Check them, then press Add lines to basket.';
+      msg.classList.add('is-ok');
+    }).catch(function (err) { msg.textContent = err.message; msg.classList.add('is-bad'); });
+  }
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-cw-qo-file]') || !e.target.files[0]) return;
+    qoFile(e.target.closest('[data-cw-qo]'), e.target.files[0]); e.target.value = '';
+  });
+  document.addEventListener('dragover', function (e) { if (e.target.closest && e.target.closest('[data-cw-qo]')) e.preventDefault(); });
+  document.addEventListener('drop', function (e) {
+    var box = e.target.closest && e.target.closest('[data-cw-qo]');
+    if (!box || !e.dataTransfer || !e.dataTransfer.files.length) return;
+    e.preventDefault(); qoFile(box, e.dataTransfer.files[0]);
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-cw-qo-sample]')) return;
+    var csv = 'SKU,Quantity\r\nB717,3\r\nB718,2\r\n5PK-Luca-S-Palermo-509,4\r\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+    a.download = 'crafts-wholesale-quick-order.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   });
 
   function init() { facts(); views(); colours(); document.querySelectorAll('[data-cw-item]').forEach(kitLine); if (CW.cart) { paint(CW.cart); CW.cart = null; } else if (document.querySelector('[data-cw-bar],[data-cw-cart-total]')) refresh(); }
