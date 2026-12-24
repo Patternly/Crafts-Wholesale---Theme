@@ -742,10 +742,7 @@
           assign seo_media = product.featured_media
         endif
       -%}
-
-      <script type="application/ld+json">
-        {{ product | structured_data }}
-      </script>
+{%- comment -%} structured data: snippets/seo-schema.liquid {%- endcomment -%}
     </div>
   </product-component>
 </product-info>

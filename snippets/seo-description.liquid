@@ -1,0 +1,43 @@
+{%- comment -%}
+  Meta description. Uses the SEO description typed in Shopify admin when there is one; otherwise builds a
+  clean one from the product / collection / article / page text (Shopify's own fallback glues lines
+  together, e.g. "100% Baby AlpacaYarn Weight"). Output is escaped, ready for content="".
+{%- endcomment -%}
+{%- liquid
+  assign d = ''
+  case request.page_type
+    when 'product'
+      if product.metafields.global.description_tag == blank
+        capture d
+          render 'seo-text', html: product.description, limit: 160
+        endcapture
+      endif
+    when 'collection'
+      if collection.metafields.global.description_tag == blank and collection.description != blank
+        capture d
+          render 'seo-text', html: collection.description, limit: 160
+        endcapture
+      endif
+    when 'article'
+      if article.metafields.global.description_tag == blank
+        capture d
+          if article.excerpt != blank
+            render 'seo-text', html: article.excerpt, limit: 160
+          else
+            render 'seo-text', html: article.content, limit: 160
+          endif
+        endcapture
+      endif
+    when 'page'
+      if page.metafields.global.description_tag == blank
+        capture d
+          render 'seo-text', html: page.content, limit: 160
+        endcapture
+      endif
+  endcase
+  assign d = d | strip
+  if d == blank
+    assign d = page_description | default: shop.description
+  endif
+  echo d | strip | escape
+-%}

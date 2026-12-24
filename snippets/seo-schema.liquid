@@ -1,0 +1,169 @@
+{%- comment -%}
+  Structured data (schema.org JSON-LD) for Google rich results and AI search, written into the page
+  itself so crawlers that do not run JavaScript still read it. One place for the whole theme:
+  Organization + WebSite on every page, BreadcrumbList, Product (every variant, GTIN, SKU, stars from the
+  hub's reviews.rating metafields), CollectionPage with its product list, and BlogPosting on articles.
+  Do not add other Product / Organization / WebSite / Article blocks in sections: they would duplicate these.
+  data-hub-seo: the hub reviews widget (app.luca-s.work/rv/reviews.js) sees the stars here and does not add
+  its own second Product block.
+{%- endcomment -%}
+{%- liquid
+  assign base = request.origin
+  assign org_id = base | append: '/#organization'
+  assign site_id = base | append: '/#website'
+  assign logo_img = shop.brand.logo | default: settings.logo
+  assign social = settings.social_facebook_link | default: settings.social_facebook | append: '|' | append: settings.social_instagram_link | append: settings.social_instagram | append: '|' | append: settings.social_youtube_link | append: settings.social_youtube | append: '|' | append: settings.social_tiktok_link | append: settings.social_tiktok | append: '|' | append: settings.social_pinterest_link | append: settings.social_pinterest | append: '|' | append: settings.social_twitter_link | append: settings.social_x_link | append: settings.social_x | append: '|' | append: settings.social_linkedin_link | append: settings.social_linkedin | split: '|'
+  assign brand_desc = shop.brand.short_description | default: shop.description
+-%}
+<script type="application/ld+json" data-hub-seo>
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": {{ org_id | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ base | append: '/' | json }}
+      {%- if logo_img %},"logo": {{ logo_img | image_url: width: 600 | prepend: 'https:' | json }}{% endif %}
+      {%- if brand_desc != blank %},"description": {{ brand_desc | strip_html | strip | json }}{% endif %}
+      {%- assign n = 0 -%}
+      {%- for s in social -%}{%- if s contains 'http' -%}{%- if n == 0 %},"sameAs": [{% else %},{% endif %}{{ s | strip | json }}{%- assign n = n | plus: 1 -%}{%- endif -%}{%- endfor -%}{%- if n > 0 %}]{% endif %}
+    },
+    {
+      "@type": "WebSite",
+      "@id": {{ site_id | json }},
+      "name": {{ shop.name | json }},
+      "url": {{ base | append: '/' | json }},
+      "publisher": { "@id": {{ org_id | json }} },
+      "inLanguage": {{ request.locale.iso_code | json }},
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": {{ base | append: routes.search_url | append: '?q={search_term_string}' | json }} },
+        "query-input": "required name=search_term_string"
+      }
+    }
+
+    {%- comment -%} Breadcrumbs: Home > (collection or blog) > this page {%- endcomment -%}
+    {%- assign crumbs = '' -%}
+    {%- case request.page_type -%}
+      {%- when 'product' -%}
+        {%- if collection -%}{%- assign crumbs = collection.title | append: '^' | append: base | append: collection.url | append: '~' -%}{%- endif -%}
+        {%- assign crumbs = crumbs | append: product.title | append: '^' | append: base | append: product.url -%}
+      {%- when 'collection' -%}
+        {%- assign crumbs = collection.title | append: '^' | append: base | append: collection.url -%}
+      {%- when 'blog' -%}
+        {%- assign crumbs = blog.title | append: '^' | append: base | append: blog.url -%}
+      {%- when 'article' -%}
+        {%- assign crumbs = blog.title | append: '^' | append: base | append: blog.url | append: '~' | append: article.title | append: '^' | append: base | append: article.url -%}
+      {%- when 'page' -%}
+        {%- assign crumbs = page.title | append: '^' | append: base | append: page.url -%}
+    {%- endcase -%}
+    {%- if crumbs != blank -%}
+    ,{
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": {{ shop.name | json }}, "item": {{ base | append: '/' | json }} }
+        {%- assign parts = crumbs | split: '~' -%}
+        {%- for c in parts -%}{%- assign cc = c | split: '^' -%}
+        ,{ "@type": "ListItem", "position": {{ forloop.index | plus: 1 }}, "name": {{ cc[0] | json }}, "item": {{ cc[1] | json }} }
+        {%- endfor %}
+      ]
+    }
+    {%- endif -%}
+
+    {%- if request.page_type == 'product' and product -%}
+    {%- liquid
+      assign pv = product.selected_or_first_available_variant
+      assign p_desc = product.metafields.global.description_tag
+      if p_desc == blank
+        capture p_desc
+          render 'seo-text', html: product.description, limit: 5000
+        endcapture
+      endif
+      assign rating = product.metafields.reviews.rating.value
+      assign rating_count = product.metafields.reviews.rating_count.value | plus: 0
+      assign currency = cart.currency.iso_code | default: shop.currency
+    -%}
+    ,{
+      "@type": "Product",
+      "@id": {{ base | append: product.url | append: '#product' | json }},
+      "name": {{ product.title | json }},
+      "url": {{ base | append: product.url | json }},
+      "description": {{ p_desc | strip | json }},
+      {%- if product.vendor != blank %}"brand": { "@type": "Brand", "name": {{ product.vendor | json }} },{% endif %}
+      {%- if product.category %}"category": {{ product.category.name | json }},{% elsif product.type != blank %}"category": {{ product.type | json }},{% endif %}
+      {%- if pv.sku != blank %}"sku": {{ pv.sku | json }},{% endif %}
+      {%- assign g = pv.barcode | remove: ' ' | remove: '-' -%}{%- assign gl = g | size -%}
+      {%- if gl == 8 or gl == 12 or gl == 13 or gl == 14 %}"gtin": {{ g | json }},{% endif %}
+      {%- if product.media.size > 0 %}
+      "image": [
+        {%- assign im = 0 -%}
+        {%- for m in product.media -%}{%- if m.media_type == 'image' and im < 10 -%}{%- if im > 0 %},{% endif %}{{ m | image_url: width: 1600 | prepend: 'https:' | json }}{%- assign im = im | plus: 1 -%}{%- endif -%}{%- endfor -%}
+      ],
+      {%- endif %}
+      {%- if rating != blank and rating_count > 0 %}
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": {{ rating.rating | json }},
+        "bestRating": {{ rating.scale_max | default: 5 | json }},
+        "worstRating": {{ rating.scale_min | default: 1 | json }},
+        "ratingCount": {{ rating_count }}
+      },
+      {%- endif %}
+      "offers": [
+        {%- for v in product.variants limit: 100 -%}
+        {%- assign vg = v.barcode | remove: ' ' | remove: '-' -%}{%- assign vgl = vg | size -%}
+        {
+          "@type": "Offer",
+          "url": {{ base | append: v.url | json }},
+          {%- if product.variants.size > 1 %}"name": {{ product.title | append: ' - ' | append: v.title | json }},{% endif %}
+          {%- if v.sku != blank %}"sku": {{ v.sku | json }},{% endif %}
+          {%- if vgl == 8 or vgl == 12 or vgl == 13 or vgl == 14 %}"gtin": {{ vg | json }},{% endif %}
+          "price": {{ v.price | divided_by: 100.0 | json }},
+          "priceCurrency": {{ currency | json }},
+          "itemCondition": "https://schema.org/NewCondition",
+          "availability": "https://schema.org/{% if v.available %}InStock{% else %}OutOfStock{% endif %}",
+          "seller": { "@id": {{ org_id | json }} }
+        }{%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    }
+    {%- endif -%}
+
+    {%- if request.page_type == 'collection' and collection -%}
+    ,{
+      "@type": "CollectionPage",
+      "@id": {{ base | append: collection.url | json }},
+      "url": {{ base | append: collection.url | json }},
+      "name": {{ collection.title | json }},
+      {%- if collection.description != blank %}"description": {% capture cd %}{% render 'seo-text', html: collection.description, limit: 500 %}{% endcapture %}{{ cd | json }},{% endif %}
+      "isPartOf": { "@id": {{ site_id | json }} },
+      "mainEntity": {
+        "@type": "ItemList",
+        "numberOfItems": {{ collection.products_count | default: 0 }},
+        "itemListElement": [
+          {%- for p in collection.products limit: 24 -%}
+          { "@type": "ListItem", "position": {{ forloop.index }}, "url": {{ base | append: p.url | json }}, "name": {{ p.title | json }} }{%- unless forloop.last -%},{%- endunless -%}
+          {%- endfor -%}
+        ]
+      }
+    }
+    {%- endif -%}
+
+    {%- if request.page_type == 'article' and article -%}
+    ,{
+      "@type": "BlogPosting",
+      "@id": {{ base | append: article.url | append: '#article' | json }},
+      "mainEntityOfPage": {{ base | append: article.url | json }},
+      "headline": {{ article.title | truncate: 110 | json }},
+      {%- if article.image %}"image": [{{ article.image | image_url: width: 1600 | prepend: 'https:' | json }}],{% endif %}
+      "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+      "author": { "@type": "Person", "name": {{ article.author | default: shop.name | json }} },
+      "publisher": { "@id": {{ org_id | json }} },
+      "description": {% capture ad %}{% if article.excerpt != blank %}{% render 'seo-text', html: article.excerpt, limit: 300 %}{% else %}{% render 'seo-text', html: article.content, limit: 300 %}{% endif %}{% endcapture %}{{ ad | json }}
+    }
+    {%- endif -%}
+  ]
+}
+</script>
