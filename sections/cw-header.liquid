@@ -59,6 +59,7 @@
         {%- else -%}
           <a href="{{ routes.account_login_url }}" class="cw-btn" aria-label="Sign in">{%- render 'cw-icon', name: 'user' -%}<span class="cw-hide-m">Sign in</span></a>
         {%- endif -%}
+        {%- if cw_can == 'yes' and template.name != 'cart' and section.settings.dock -%}<button type="button" class="cw-btn cw-dock__tg cw-hide-m" data-cw-tray-toggle aria-expanded="false" aria-label="Show basket at the side" title="Show basket at the side">{%- render 'cw-icon', name: 'list' -%}<span data-cw-tray-label>Show basket</span></button>{%- endif -%}
         <a href="{{ routes.cart_url }}" class="cw-btn cw-btn--navy" id="cart-icon-bubble">{%- render 'cw-icon', name: 'bag' -%}<span data-cw-cart-total data-empty="Basket">{% if cart.item_count > 0 %}{{ cart.total_price | money }}{% else %}Basket{% endif %}</span></a>
       </div>
     </div>
@@ -182,12 +183,22 @@
   </div>
 </div>
 
+{%- if cw_can == 'yes' and template.name != 'cart' and section.settings.dock -%}
+<div class="cw-dock__bg" data-cw-tray-close hidden></div>
+<aside class="cw cw-dock" data-cw-tray aria-label="Your basket" hidden>
+  <div class="cw-dock__head"><b class="cw-serif">Your basket</b><button type="button" class="cw-dock__x" data-cw-tray-close aria-label="Hide basket">{%- render 'cw-icon', name: 'close', size: 18 -%}</button></div>
+  <div class="cw-dock__goal" data-cw-bar><div class="cw-bar__line"><b data-cw-bar-total></b></div><span data-cw-bar-min></span><div class="cw-bar__track"><i data-cw-bar-fill></i></div></div>
+  <div class="cw-dock__list" data-cw-tray-list></div>
+  <div class="cw-dock__foot"><span data-cw-tray-sum></span><div class="cw-dock__btns"><a href="{{ routes.cart_url }}" class="cw-btn">View basket</a><a href="/checkout" class="cw-btn cw-btn--navy">Checkout</a></div></div>
+</aside>
+{%- endif -%}
 {% schema %}
 {
   "name": "CW header",
   "class": "cw-header-section",
   "max_blocks": 40,
   "settings": [
+    { "type": "checkbox", "id": "dock", "label": "Offer the basket at the side (customers turn it on)", "default": true },
     { "type": "image_picker", "id": "logo", "label": "Logo (empty = the theme logo, then the shop name)" },
     { "type": "range", "id": "logo_width", "label": "Logo width", "min": 80, "max": 300, "step": 10, "unit": "px", "default": 190 },
     { "type": "text", "id": "tagline", "label": "Line under the name", "default": "Kits · Yarns · Supplies" },

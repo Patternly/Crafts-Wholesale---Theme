@@ -151,7 +151,6 @@
       {%- if section.settings.tray != false -%}<button type="button" class="cw-btn cw-bar__toggle" data-cw-tray-toggle aria-expanded="false">{%- render 'cw-icon', name: 'bag', size: 16 -%}<span data-cw-tray-label>Show basket</span></button>{%- endif -%}
       <a href="{{ routes.cart_url }}" class="cw-btn cw-btn--white">View basket</a>
     </div>
-    {%- if section.settings.tray != false -%}<div class="cw-tray" data-cw-tray hidden><div class="cw-wrap"><div class="cw-tray__grid" data-cw-tray-list></div><div class="cw-tray__foot"><span data-cw-tray-sum></span><a href="{{ routes.cart_url }}" class="cw-tray__link">Open basket page</a><a href="/checkout" class="cw-btn cw-btn--white">Checkout</a></div></div></div>{%- endif -%}
   </div>
   {%- endif -%}
 </div>
