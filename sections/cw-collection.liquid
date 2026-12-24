@@ -148,8 +148,10 @@
         <div class="cw-bar__line"><b data-cw-bar-total>{{ cart.item_count }} items · {{ cart.total_price | money }}</b><span data-cw-bar-min></span></div>
         <div class="cw-bar__track"><i data-cw-bar-fill></i></div>
       </div>
+      {%- if section.settings.tray != false -%}<button type="button" class="cw-btn cw-bar__toggle" data-cw-tray-toggle aria-expanded="false">{%- render 'cw-icon', name: 'bag', size: 16 -%}<span data-cw-tray-label>Show basket</span></button>{%- endif -%}
       <a href="{{ routes.cart_url }}" class="cw-btn cw-btn--white">View basket</a>
     </div>
+    {%- if section.settings.tray != false -%}<div class="cw-tray" data-cw-tray hidden><div class="cw-wrap"><div class="cw-tray__grid" data-cw-tray-list></div><div class="cw-tray__foot"><span data-cw-tray-sum></span><a href="{{ routes.cart_url }}" class="cw-tray__link">Open basket page</a><a href="/checkout" class="cw-btn cw-btn--white">Checkout</a></div></div></div>{%- endif -%}
   </div>
   {%- endif -%}
 </div>
@@ -159,6 +161,7 @@
 {
   "name": "CW order list",
   "settings": [
+    { "type": "checkbox", "id": "tray", "label": "Offer the live basket tray on the order bar", "default": true },
     { "type": "range", "id": "per_page", "label": "Products per page", "min": 12, "max": 48, "step": 4, "default": 24 },
     { "type": "link_list", "id": "chips", "label": "Quick links under the title (menu)" },
     { "type": "checkbox", "id": "show_description", "label": "Show collection description", "default": false },
