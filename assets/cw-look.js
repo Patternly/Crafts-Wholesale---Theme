@@ -516,8 +516,22 @@
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function trayImg(u) { return u ? u.replace(/(\.[a-z]+)(\?|$)/i, '_96x96$1$2') : ''; }
   var trayLocked = false;
+  /* build the side basket here if the header file did not supply it */
+  function trayBuild() {
+    if (document.querySelector('[data-cw-tray]') || !CW.can || /\/cart\/?$/.test(location.pathname)) return;
+    var cartBtn = document.getElementById('cart-icon-bubble');
+    if (cartBtn && !document.querySelector('.cw-dock__tg')) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'cw-btn cw-dock__tg cw-hide-m'; b.setAttribute('data-cw-tray-toggle', ''); b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = '<span data-cw-tray-label>Show basket</span>'; cartBtn.parentNode.insertBefore(b, cartBtn);
+    }
+    var cu = (cartBtn && cartBtn.getAttribute('href')) || root + 'cart';
+    var w = document.createElement('div');
+    w.innerHTML = '<div class="cw-dock__bg" data-cw-tray-close hidden></div><aside class="cw cw-dock" data-cw-tray aria-label="Your basket" hidden><div class="cw-dock__head"><b class="cw-serif">Your basket</b><button type="button" class="cw-dock__x" data-cw-tray-close aria-label="Hide basket"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="cw-dock__goal" data-cw-bar><div class="cw-bar__line"><b data-cw-bar-total></b></div><span data-cw-bar-min></span><div class="cw-bar__track"><i data-cw-bar-fill></i></div></div><div class="cw-dock__list" data-cw-tray-list></div><div class="cw-dock__foot"><span data-cw-tray-sum></span><div class="cw-dock__btns"><a href="' + cu + '" class="cw-btn">View basket</a><a href="' + root + 'checkout" class="cw-btn cw-btn--navy">Checkout</a></div></div></aside>';
+    while (w.firstChild) document.body.appendChild(w.firstChild);
+  }
   function tray(cart) {
     if (cart) trayCart = cart;
+    trayBuild();
     var el = document.querySelector('[data-cw-tray]');
     if (!el) return;
     var on = trayOn(), h = document.documentElement;
@@ -574,7 +588,7 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && trayTemp) { trayTemp = false; tray(); } });
 
-  function init() { facts(); views(); colours(); document.querySelectorAll('[data-cw-item]').forEach(kitLine); if (CW.cart) { paint(CW.cart); if (trayOn() && document.querySelector('[data-cw-tray]')) { tray(); } CW.cart = null; } else if (document.querySelector('[data-cw-bar],[data-cw-cart-total]')) refresh(); }
+  function init() { facts(); views(); colours(); document.querySelectorAll('[data-cw-item]').forEach(kitLine); if (CW.cart) { paint(CW.cart); CW.cart = null; } else if (document.querySelector('[data-cw-bar],[data-cw-cart-total]')) refresh(); tray(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
   document.addEventListener('shopify:section:load', init);
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); });
