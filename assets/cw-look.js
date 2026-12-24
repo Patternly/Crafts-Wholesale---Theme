@@ -277,11 +277,11 @@
     if (on) {
       if (lockN++ > 0) return;
       lockY = window.scrollY || h.scrollTop || 0;
-      h.classList.add('cw-locked');
+      h.classList.add('cw-pagelock');
       b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.left = '0'; b.style.right = '0'; b.style.width = '100%'; b.style.overflow = 'hidden';
     } else {
       if (lockN === 0 || --lockN > 0) return;
-      h.classList.remove('cw-locked');
+      h.classList.remove('cw-pagelock');
       b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = b.style.overflow = '';
       var sb = h.style.scrollBehavior; h.style.scrollBehavior = 'auto'; window.scrollTo(0, lockY); h.style.scrollBehavior = sb;
     }
